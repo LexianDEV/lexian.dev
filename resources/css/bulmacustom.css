@@ -2,3 +2,63 @@
 img {
     border-radius: var(--bulma-radius-medium);
 }
+
+/* About section (GitHub profile README) */
+.about {
+    background: linear-gradient(180deg, var(--bulma-dark) 0%, var(--bulma-scheme-main) 100%);
+}
+
+.about-card {
+    padding: 2.5rem 3rem;
+}
+
+@media screen and (max-width: 768px) {
+    .about-card {
+        padding: 1.5rem;
+    }
+}
+
+.about-readme {
+    line-height: 1.7;
+}
+
+.about-readme h1 {
+    font-size: 2.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.about-readme h2 {
+    margin-top: 2.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--bulma-border);
+}
+
+.about-readme h3 {
+    margin-top: 1.75rem;
+}
+
+.about-readme hr {
+    margin: 2.5rem 0;
+}
+
+/* Badges (shields.io images) sit inline in a row without rounding or gaps below. */
+.about-readme img[src*="shields.io"] {
+    border-radius: 0;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0.15rem 0.1rem;
+}
+
+.about-readme blockquote {
+    border-left: 4px solid var(--bulma-warning);
+    background: var(--bulma-scheme-main-bis);
+    border-radius: var(--bulma-radius);
+}
+
+.about-readme table {
+    background: transparent;
+}
+
+.about-readme td:first-child {
+    white-space: nowrap;
+}

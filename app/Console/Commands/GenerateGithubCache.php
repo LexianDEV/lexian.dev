@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Github\Client;
-use cebe\markdown\GithubMarkdown;
+use Illuminate\Support\Str;
 
 class GenerateGithubCache extends Command
 {
@@ -28,7 +28,6 @@ class GenerateGithubCache extends Command
     public function handle()
     {
         $client = new Client();
-        $parser = new GithubMarkdown();
 
         $repositories = $client->api('user')->repositories(config('app.github_username'));
         $repositories = array_map(function ($repository) {
@@ -53,11 +52,11 @@ class GenerateGithubCache extends Command
         if($client->api('repo')->contents()->exists(config('app.github_username'), config('app.github_username'), 'README.md')) {
             $readme = $client->api('repo')->contents()->show(config('app.github_username'), config('app.github_username'), 'README.md');
             $readme = base64_decode($readme['content']);
-            $readme = $parser->parse($readme);
+            $readme = $this->markdown($readme);
         } elseif($client->api('repo')->contents()->exists(config('app.github_username'), '.github', 'profile/README.md')) {
             $readme = $client->api('repo')->contents()->show(config('app.github_username'), '.github', 'profile/README.md');
             $readme = base64_decode($readme['content']);
-            $readme = $parser->parse($readme);
+            $readme = $this->markdown($readme);
         } else {
             $readme = $profile['bio'];
         }
@@ -68,7 +67,7 @@ class GenerateGithubCache extends Command
         if($client->api('repo')->contents()->exists(config('app.github_username'), '.portfolio', 'README.md')) {
             $readme = $client->api('repo')->contents()->show(config('app.github_username'), '.portfolio', 'README.md');
             $readme = base64_decode($readme['content']);
-            $readme = $parser->parse($readme);
+            $readme = $this->markdown($readme);
         } else {
             $readme = "The repository \".portfolio/README.md\" does not exist or could not be found. (Is it private?)";
         }
@@ -106,5 +105,19 @@ class GenerateGithubCache extends Command
         cache()->forever('github_profile', $profile);
 
         $this->info('Github cache generated successfully.');
+    }
+
+    /**
+     * Render GitHub flavored markdown to HTML.
+     *
+     * CommonMark parses markdown inside HTML blocks such as <div align="center">
+     * the same way GitHub does, so READMEs render the way they look on GitHub.
+     */
+    private function markdown(string $markdown): string
+    {
+        $html = Str::markdown($markdown, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+
+        // The deprecated align attribute is ignored by the page styles; use Bulma's helper instead.
+        return preg_replace('/<div\s+align="center"\s*>/i', '<div class="has-text-centered">', $html);
     }
 }
