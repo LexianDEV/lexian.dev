@@ -11,18 +11,11 @@
 
 <body>
     <x-main.header />
-    <section class="hero is-dark is-bold">
-        <div class="hero-body">
-            <div class="container">
-                <div class="columns is-vcentered">
-                    <div class="column is-narrow is-third">
-                        <img src="{{ $profile['avatar_url'] }}" alt="Profile Picture" style="width: 100%; height: auto;">
-                    </div>
-                    <div class="column is-quarter">
-                        <div class="content">
-                            {!! $profile['readme'] !!}
-                        </div>
-                    </div>
+    <section class="section about">
+        <div class="container is-max-desktop">
+            <div class="box about-card">
+                <div class="content about-readme">
+                    {!! $profile['readme'] ?? '' !!}
                 </div>
             </div>
         </div>
